@@ -19,16 +19,24 @@ package com.example.superheroes
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.superheroes.model.HeroesRepository
@@ -40,61 +48,84 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SuperheroesTheme {
-                // A surface container using the 'background' color from the theme
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = Color(0xFFDCEEFF)
                 ) {
                     SuperheroesApp()
                 }
             }
         }
     }
+}
 
-    /**
-     * Composable that displays an app bar and a list of heroes.
-     */
-    @Composable
-    fun SuperheroesApp() {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar()
-            }
-        ) {
-            /* Important: It is not a good practice to access data source directly from the UI.
-            In later units you will learn how to use ViewModel in such scenarios that takes the
-            data source as a dependency and exposes heroes.
-             */
-            val heroes = HeroesRepository.heroes
-            HeroesList(heroes = heroes, contentPadding = it)
-        }
+@Composable
+fun SuperheroesApp() {
+    val heroes = HeroesRepository.heroes
+    var isReversed by remember { mutableStateOf(false) }
+
+    val displayedHeroes = if (isReversed) {
+        heroes.reversed()
+    } else {
+        heroes
     }
 
-    /**
-     * Composable that displays a Top Bar with an icon and text.
-     *
-     * @param modifier modifiers to set to this composable
-     */
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun TopAppBar(modifier: Modifier = Modifier) {
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.displayLarge,
-                )
-            },
-            modifier = modifier
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Color(0xFFDCEEFF),
+        topBar = {
+            TopAppBar(
+                isReversed = isReversed,
+                onClick = { isReversed = !isReversed }
+            )
+        }
+    ) { innerPadding ->
+        HeroesList(
+            heroes = displayedHeroes,
+            contentPadding = innerPadding
         )
     }
+}
 
-    @Preview(showBackground = true)
-    @Composable
-    fun SuperHeroesPreview() {
-        SuperheroesTheme {
-            SuperheroesApp()
-        }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopAppBar(
+    isReversed: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.displayLarge,
+                color = Color.Black
+            )
+        },
+        actions = {
+            Button(
+                onClick = onClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black,
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = if (isReversed) "Original" else "Invertir"
+                )
+            }
+        },
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = Color(0xFFDCEEFF)
+        ),
+        modifier = modifier
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SuperHeroesPreview() {
+    SuperheroesTheme {
+        SuperheroesApp()
     }
 }
